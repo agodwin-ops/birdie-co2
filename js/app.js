@@ -87,26 +87,42 @@
     }
   }
 
-  // --- Save helpers (fire-and-forget, never blocks UI) ---
+  // --- Rate limiting — max 3 saves per session, min 2s between saves ---
+  let saveCount = 0;
+  let lastSaveTime = 0;
+  const MAX_SAVES = 3;
+  const MIN_SAVE_INTERVAL_MS = 2000;
+
   function saveProgress() {
+    const now = Date.now();
+    if (saveCount >= MAX_SAVES) return;
+    if (now - lastSaveTime < MIN_SAVE_INTERVAL_MS) return;
+    saveCount++;
+    lastSaveTime = now;
     submitResponse(sessionData).catch(() => {});
   }
 
-  // --- Inject real birdie images ---
+  // --- Inject real birdie images (createElement avoids innerHTML) ---
+  function makeImg(src, alt, cls) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = alt;
+    img.className = cls;
+    return img;
+  }
+
   function injectBirdieImages() {
     const aliveContainer = document.getElementById('birdie-alive-img');
     if (aliveContainer) {
-      aliveContainer.innerHTML = '<img src="assets/birdie-alive.png" alt="Birdie sitting upright on a branch — air quality is good" class="birdie-img">';
+      aliveContainer.appendChild(makeImg('assets/birdie-alive.png', 'Birdie sitting upright on a branch — air quality is good', 'birdie-img'));
     }
-
     const deadContainer = document.getElementById('birdie-dead-img');
     if (deadContainer) {
-      deadContainer.innerHTML = '<img src="assets/birdie-dead.png" alt="Birdie hanging upside down from a branch — air quality is poor" class="birdie-img">';
+      deadContainer.appendChild(makeImg('assets/birdie-dead.png', 'Birdie hanging upside down from a branch — air quality is poor', 'birdie-img'));
     }
-
     const thanksContainer = document.getElementById('thanks-birdie');
     if (thanksContainer) {
-      thanksContainer.innerHTML = '<img src="assets/birdie-icon.png" alt="Birdie icon" class="thanks-birdie-img">';
+      thanksContainer.appendChild(makeImg('assets/birdie-icon.png', 'Birdie icon', 'thanks-birdie-img'));
     }
   }
 
@@ -143,6 +159,8 @@
     cards.forEach(card => {
       card.addEventListener('click', () => {
         const status = card.dataset.status;
+        // Whitelist: only accept known values to prevent unexpected data in DB
+        if (status !== 'alive' && status !== 'dead') return;
         sessionData.birdie_status = status;
 
         // Visual feedback
