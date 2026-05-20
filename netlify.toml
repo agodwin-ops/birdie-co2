@@ -10,10 +10,10 @@
     # Restrict browser APIs not needed by this app
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
     # Content Security Policy
-    # - Scripts: self + Supabase CDN only
+    # - Scripts: self only (Supabase JS is now self-hosted — CDN removed)
     # - Styles: self + Google Fonts + inline (needed for JS-generated progress bar)
     # - Fonts: Google Fonts CDN
     # - Connect: self + Supabase project only
     # - Images: self + data URIs (for assets)
     # - Frame ancestors: none (stronger than X-Frame-Options)
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://vughmtwcucegylcieats.supabase.co; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'none';"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://vughmtwcucegylcieats.supabase.co; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'none';"
