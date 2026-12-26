@@ -5,6 +5,10 @@ on:
     - cron: '0 8 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   keepalive:
     runs-on: ubuntu-latest
@@ -23,3 +27,11 @@ jobs:
             echo "::warning::Supabase returned HTTP $response"
             exit 1
           fi
+
+      - name: Re-enable this workflow (resets GitHub's 60-day inactivity timer)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/supabase-keepalive.yml/enable"
+          echo "Re-enabled supabase-keepalive.yml"
